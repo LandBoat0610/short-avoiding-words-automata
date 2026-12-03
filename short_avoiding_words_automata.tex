@@ -1,0 +1,640 @@
+% !TeX program = xelatex
+% Compile twice with XeLaTeX. The Chinese byline uses Noto Serif CJK SC;
+% FandolSong-Regular is used as a fallback on standard TeX Live installations.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,geometry,fontspec}
+\geometry{margin=25mm}
+\IfFontExistsTF{Noto Serif CJK SC}{\newfontfamily\zh{Noto Serif CJK SC}}{\newfontfamily\zh{FandolSong-Regular.otf}}
+\emergencystretch=1.5em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ac}{\operatorname{at}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\I}{\mathcal I}
+\newcommand{\one}{\mathbf 1}
+\title{Short avoiding words for automata with a long cycle and one fixed point}
+\author{Xinyi Zhou\enspace{\zh 周心怡}\\[3pt]
+\small {\zh 南京大学}\\
+\small Nanjing University}
+\date{3 December 2026}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short avoiding words for automata with a long cycle and one fixed point},pdfauthor={Xinyi Zhou (周心怡)},bookmarksnumbered=true}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose that one letter $a$ acts as an $m$-cycle and fixes the remaining state $z$ in a strongly connected
+synchronizing binary automaton. Let the other letter $b$ have rank $r$,
+and let $k$ cycle states map to $z$ under $b$. We prove that each state
+admits an avoiding word of length at most $2m$ when $r\le4$, and at any
+rank $r\ge4$ when $(r-2)k\le m$. At equality the remaining obstruction
+after compression is an exact translational tiling. There are at most
+two admissible tiles, and the largest gap in a tile bounds the time
+needed to enter and leave the second tile in complementary ways.
+At rank five the bound also holds when $2k<m$ and $5k\ge2m+4$, or
+when $7k\ge4m+4$. A difference-set criterion treats additional cases
+and a multiplicative reduction applies at arbitrary rank. Four occurrences
+of $b$ suffice in the low-rank and exact-balance theorems; examples at
+ranks four and five require all four.
+\end{abstract}
+\section{Introduction}
+For a complete deterministic automaton with state set $Q$, a word $w$
+\emph{avoids} a state $q$ if $q\notin Qw$. Denote its minimum possible
+length by $\ac(q)$, taking $\ac(q)=\infty$ if no such word exists.
+A synchronizing word sends $Q$ to a singleton. In a strongly connected
+synchronizing automaton on $n\ge2$ states, one can reset and then send
+the remaining state away from $q$. The quantitative question is how
+quickly a specified state can disappear from the full image.
+Kisielewicz, Kowalski and Szykuła conjectured the bound $2n-2$
+for every state \cite[Conjecture 5]{kks}.
+Szykuła obtained quadratic upper bounds for avoiding words \cite{szy}.
+Ferens, Szykuła and Vorel gave a strongly connected binary family
+with avoiding threshold $2n-3$ \cite{fsv}.
+
+We consider the case in which one letter fixes a state and permutes the
+other $m=n-1$ states cyclically. After a singular letter has acted,
+every target on the cycle can be avoided by a rotation. The fixed point
+requires a different argument: rotations leave it in the image. Its
+predecessors under the singular letter therefore determine the problem.
+Table~\ref{tab:scope} records the parameter ranges proved below.
+\begin{table}[ht]
+\centering\small
+\caption{Sufficient conditions for the length bound $2m$. The last column bounds occurrences of $b$ when avoiding $z$.}\label{tab:scope}
+\begin{tabular}{lll}\hline
+Rank & Sufficient condition & Number of $b$'s\\\hline
+$r\le4$ & all admissible $k$ & $4$\\
+$r\ge4$ & $(r-2)k<m$ & $3$\\
+$r\ge4$ & $(r-2)k=m$ & $4$\\
+$r=5$ & $2k<m$, $5k\ge2m+4$ & $4$\\
+$r=5$ & $7k\ge4m+4$ & $4$\\
+$r=5$ & $2k\ge m$, $P\setminus\{0\}\subseteq C-C$ & $4$ ($3$ if $2k>m$)\\
+$r\ge4$ & small complement, Theorem~\ref{th:log} & $s+2$\\\hline
+\end{tabular}
+\end{table}
+
+\section{Rotations and the first compression}
+Throughout, $\mathcal A=(Q,\{a,b\})$ is strongly connected, $|Q|=m+1$,
+$a$ fixes $z$ and cycles its complement, and $b$ is singular of rank
+$r=|Qb|$. We assume synchronization for the first-compression and
+exact-tiling arguments. The positive-excess bounds in
+Section~\ref{sec:bands} and Theorem~\ref{th:log} do not require it.
+Words act from left to right.
+
+Strong connectivity lets us identify the cycle with $G=\Z/m\Z$ so
+that $ia=i+1$ and $zb=0$. Put
+\[
+ B=Qb=\{z\}\cup P,\qquad 0\in P,\quad
+ T=\{i\in G:ib=z\},\quad \ell=r-2.
+\]
+Here $|P|=\ell+1$, $|T|=k>0$, and singularity gives $r\le m$.
+Put $C=G\setminus T$ and $h=m-k$. For $C\ne\varnothing$, let $L=\min C$; then $L\le k$. Every rotation exponent is represented in $[0,m-1]$.
+For $q\in G$, choose $v\in G\setminus P$ and $j=q-v$ modulo $m$.
+Then $ba^j$ avoids $q$ in at most $m$ letters.
+In the rest of the proof the target is $z$.
+For $X\subseteq P$ abbreviate
+\begin{equation}\label{eq:step}
+ \I_i(X)=(\{z\}\cup X)a^i b
+       =\{0\}\cup\{(x+i)b:x\in X\}.
+\end{equation}
+The last block $a^tb$ avoids $z$ from $\{z\}\cup X$ precisely when
+$(X+t)\cap T=\varnothing$. Call such a $t$ good for $X$.
+
+Let $R$ be the first $i\in[0,m-1]$ with $|\I_i(P)|<r$.
+It exists: otherwise each $\I_i(P)=B$, and after the first $b$ the
+image returns to $B$ at every subsequent $b$, precluding synchronization.
+For $i<R$, among $P+i$ exactly one point hits $T$, and each output
+in $P\setminus\{0\}$ is supplied exactly once. Indeed $z$ already
+supplies $0$ and all $r$ inputs have distinct images.
+If $\I_R(P)$ misses $z$, the word $ba^Rb$ suffices. Otherwise write
+$\I_R(P)=\{z\}\cup X$, with $0\in X$ and $s=|X|\le\ell$.
+At most $sk$ residues fail to be good for $X$.
+
+\section{The predecessor-density bound}
+\begin{theorem}\label{thm:main}
+For $r\ge4$ and $(r-2)k\le m$, each $q\in Q$ has $\ac(q)\le2m$.
+An avoiding word for $z$ uses at most three occurrences of $b$ under
+strict inequality and at most four under equality.
+\end{theorem}
+We prove the theorem by studying the set $X$ left by the first compression.
+
+\paragraph{Strict inequality.}
+If $\ell k<m$, a good $t\le sk$ exists and $ba^Rba^tb$
+has length $R+t+3$. The only possible excess is $R=t=m-1$ when $t$
+is the first good residue. Then $sk=\ell k=m-1$, $s=\ell$, and
+$P\setminus X$ has just one point. Over all rotations $P+i$ hits $T$
+a total of $(\ell+1)k$ times. Subtract the first $m-1$ single hits.
+The last rotation has $k$ hits. But $X+(m-1)$ is disjoint from $T$,
+so all these hits come from the one point of $P\setminus X$. Thus
+$k=1$ and $m=\ell+1=r-1$, contradicting $r\le m$.
+
+\paragraph{The equality boundary.}
+For the rest of this section assume that $\ell k=m$. We have $k\ge2$ since
+$r=\ell+2\le m$. If $R=m-1$, the same count gives $k+1$ hits in the
+last rotation. The resulting image loses at least $k$ states, so
+$s\le r-k-1=\ell+1-k\le\ell-1$. Hence there is a good
+$t\le(\ell-1)k=m-k\le m-2$. If $R\le m-2$ and $X$ has any good
+$t$, the length $R+t+3$ is already at most $2m$.
+It remains to handle configurations without a good rotation.
+
+\subsection{Classification of admissible tiles}
+Call $A\subset P$ an \emph{admissible tile} if $0\in A$, $|A|=\ell$
+and
+\begin{equation}\label{eq:tile}
+ |(A+j)\cap T|=1\qquad (j\in G).
+\end{equation}
+Write $\E$ for the family of admissible tiles. For $X\subseteq P$ with
+$0\in X$ and $|X|\le\ell$, the absence of a good rotation is
+equivalent to $X\in\E$. Indeed the sum of the intersection counts is
+$|X|k\le m$. If all $m$ counts are positive they are all one and
+$|X|=\ell$. This proves the theorem when $\E$ is empty by the direct-avoidance argument.
+
+\begin{lemma}[Reflection]\label{lem:reflection}
+If $A,U\subseteq G$ satisfy $|(A+j)\cap U|=1$ for all $j$, then
+$|(c-A)\cap U|=1$ for every $c$.
+\end{lemma}
+\begin{proof}
+Every difference $u-a$ with $(u,a)\in U\times A$ represents its residue
+uniquely, and $|U||A|=m$. A collision $u+a=u'+a'$ would give
+$u-a'=u'-a$, hence $u=u'$ and $a=a'$. All sums therefore represent
+their residues uniquely as well. This is the assertion.
+\end{proof}
+
+Let $d$ be the least positive period of $T$, allowing $d=m$.
+The periods are precisely the multiples of $d$ modulo $m$, and $d\mid m$.
+Distinct elements of a tile are distinct modulo $d$: two congruent
+points could be rotated together into $T$.
+
+\begin{lemma}\label{lem:tiles}
+There are at most two admissible tiles. If two exist, they have the form
+$A=P\setminus\{u\}$ and $A'=P\setminus\{y\}$ with $y,u\ne0$ and
+$y\equiv u\pmod d$. In particular $d\le m/2$. The elements of $P$
+fall into $\ell$ residue classes modulo $d$, all singletons except the
+class $\{y,u\}$.
+\end{lemma}
+\begin{proof}
+Each tile deletes one nonzero point from $P$. Subtract
+\eqref{eq:tile} for deletions $u$ and $y$. This yields
+$\one_T(j+u)=\one_T(j+y)$ for all $j$. Thus $u-y$ is a period.
+A third deletion would place two elements of $A$ in the same residue
+class modulo $d$. The asserted size bound on $d$ follows from the
+nonzero period and $d\mid m$.
+\end{proof}
+
+\paragraph{Exactly one admissible tile.}
+Let $A=P\setminus\{u\}$ be that tile. Choose $c\in G$ with $cb=u$,
+which exists since $u\ne0$. By Lemma~\ref{lem:reflection} the set
+$c+u-A$ meets $T$. Choose $i\in c-A$ with $i+u\in T$.
+Then $c\in i+A$ and one element of $i+A$ also belongs to $T$.
+Including the extra point $i+u$ gives two distinct hits in $T$.
+Consequently $\I_i(P)=\{z\}\cup X$ with $|X|\le\ell$ and
+$0,u\in X$. This $X$ cannot equal $A$, so it has a good $t$.
+Because $u\in X$ and $i+u\in T$, $t\ne i$. Distinct representatives
+in $[0,m-1]$ sum to at most $2m-3$. Thus $ba^iba^tb$ avoids $z$
+in at most $2m$ letters.
+
+\subsection{Transitions between two tiles}
+Retain $A,A',u,y,d$ from Lemma~\ref{lem:tiles}. A configuration
+$\{z\}\cup X$ with $0\in X\subseteq P$ admits a good $t\le d-1$
+whenever $X$ misses one of the $\ell$ residue classes of $P$.
+Indeed rotate the representative $v$ of the missing class in $A$ into
+$T$ using some $t\in[0,d-1]$. The other classes then miss $T$ by
+\eqref{eq:tile} and periodicity. Conversely, a configuration containing
+all classes hits $T$ in every rotation.
+
+For $D\in\{A,A'\}$, call $j$ an \emph{exit from $D$} if the cycle
+part of $\I_j(D)$ misses a class. The image contains $0,z$ and has
+at most $\ell$ cycle points, since exactly one point of $D+j$ hits $T$.
+Therefore at every nonexit it equals either $\{z\}\cup A$ or
+$\{z\}\cup A'$. At least one tile has an exit. Otherwise a word
+starting from either tile configuration could never synchronize it:
+after every block $a^j b$ it would return to a tile configuration and
+a trailing rotation would preserve cardinality.
+
+\paragraph{Both tiles have exits.}
+A tile $D$ admitting an exit has at least two. If $j_0$ were its only
+exit, choose a class $V$ missing there. This is a nonzero output class
+because $z$ supplies $0$. For $j\ne j_0$ the $\ell-1$ points of
+$(D+j)\setminus T$ must each supply a different one of the $\ell-1$
+nonzero classes. Thus the fiber $F_V=\{c\in G:cb\in V\}$ is hit
+once by $D+j$ except at $j_0$, where it is missed. Summation gives
+$\ell|F_V|=m-1$, impossible since $\ell\mid m$.
+
+Choose $i\le d-1$ with $u+i\in T$. As in the one-tile argument,
+$P+i$ hits $T$ at least twice, and $\I_i(P)$ has at most $\ell$
+cycle points. If it misses a class, a good $t\le d-1$ finishes the
+word. Otherwise it is a tile configuration. Take its first exit
+$j\le m-2$ and then a good $t\le d-1$. The word $ba^iba^jba^tb$
+has length at most
+\[
+ (d-1)+(m-2)+(d-1)+4=m+2d\le 2m .
+\]
+
+\subsection*{One tile has no exit}
+Rename the tiles so that $A$ has no exit and $A'$ has an exit.
+Give each cycle input the color $T$ if it maps to $z$ and otherwise
+the nonzero residue class of its output. This colors all inputs:
+for every $j$, the $\ell-1$ points in $(A+j)\setminus T$
+must supply all $\ell-1$ nonzero output classes, so none maps to $0$.
+Every translate of $A$ contains each of the $\ell$ colors exactly once.
+By Lemma~\ref{lem:reflection}, every translate of $-A$ does as well.
+For $\ell=2$ the two colors are $T$ and its complement. Because $y-u$
+is a period of $T$, replacing $j+y$ by $j+u$ preserves both colors
+for every $j$. Then $A'$ also has no exit, a contradiction.
+Hence $\ell\ge3$ in what follows.
+
+In cyclic order list the positive gaps between consecutive points of
+$A$, including the wraparound gap. Let $G_1\ge G_2$ be the two largest,
+counting multiplicity. We bound separately the cost of reaching $A'$
+and the cost of exiting it, retaining the same gap $G_1$ in both bounds.
+
+\paragraph{Reaching $A'$.}
+Choose an input $c$ with $cb=u$. For each $i\in c-A$, the tile $A+i$
+contains $c$. By the no-exit property, $\I_i(A)=\{z\}\cup A'$:
+it is a tile configuration containing $u$. As $i$ runs over $c-A$,
+the points $u+i$ run over a translate of $-A$, hence see every color
+once. All but at most one of these choices give
+$\I_i(P)=\{z\}\cup A'$. Indeed an extra input of color $T$ adds $z$,
+a singleton output class adds its already present point, and only the
+class $\{y,u\}$ could add the missing point $y$.
+The gaps of $c-A$ are those of $A$ in reverse cyclic order. Removing
+at most one candidate merges at most two adjacent gaps, so the largest
+remaining gap is at most $G_1+G_2$. For a nonempty set of residues
+with largest gap $g$, its least nonnegative representative is at most
+$g-1$: a run of $g$ consecutive missing residues is impossible. Thus
+one can reach $\{z\}\cup A'$ from $Q$ with $ba^ib$ where
+\begin{equation}\label{eq:first}
+ i\le G_1+G_2-1 .
+\end{equation}
+
+\paragraph{Exiting $A'$.}
+The inputs of $A'+j$ are obtained from those of $A+j$ by replacing
+$y+j$ by $u+j$. An exit occurs exactly when the colors at those
+positions differ. The two positions share membership in $T$.
+Different colors thus remove one required nonzero output class;
+equal colors preserve all classes. As $A'$ has an exit, some color
+indicator $f:G\to\{0,1\}$ gives a nonzero sequence
+\[
+ g(j)=f(j+u)-f(j+y).
+\]
+Every $A+j$ has one point of that color. Subtracting the two corresponding
+identities gives the homogeneous relation
+\begin{equation}\label{eq:recurrence}
+ \sum_{v\in A}g(j+v)=0\qquad(j\in G).
+\end{equation}
+Cut the cycle at a largest gap of $A$. A translate of $A$ then lies in
+$[0,W]$ and contains both endpoints, with $W=m-G_1$. Translating the
+offset set in \eqref{eq:recurrence} preserves the relation for all $j$.
+Its coefficient at $W$ is one, so $g(j+W)$ is determined by the
+previous $W$ entries. If $g(0),\dots,g(W-1)$ were all zero, forward
+induction would give $g\equiv0$. Some $j$ with $g(j)\ne0$ therefore
+satisfies
+\begin{equation}\label{eq:second}
+ j\le m-G_1-1 .
+\end{equation}
+After this exit a good $t\le d-1$ exists. The complete image sequence
+is
+\[
+ Q\xrightarrow{b} B\xrightarrow{a^i b}\{z\}\cup A'
+ \xrightarrow{a^j b}\{z\}\cup X
+ \xrightarrow{a^t b} Qw\subseteq G ,
+\]
+where $X$ misses a class. By \eqref{eq:first} and \eqref{eq:second},
+\[
+ |w|=i+j+t+4\le m+G_2+d+1\le2m .
+\]
+Indeed $2G_2\le m-(\ell-2)\le m-1$ and $d\le\lfloor m/2\rfloor$.
+
+\section{All predecessor densities at ranks two, three and four}
+\begin{theorem}\label{main}
+If $r\le4$, then $\ac(q)\le2m$ for every $q$. At rank four, four
+occurrences of $b$ suffice for the fixed point, and three suffice if
+$2k\le m$.
+\end{theorem}
+
+For $r=2$, $B=\{z,0\}$ and $C$ is nonempty: if it were empty every $Ba^ib$ would equal $B$. Any $j\in C$ gives the avoiding word $ba^jb$ of length at most $m+1\le2m$.
+For $r=3$ write $B=\{z,0,x\}$, let $S=Ba^Rb$, and set $L=\min C$. Here $x$ has a cycle preimage, so $C\ne\varnothing$. If $S$ misses $z$ we are done. Otherwise $0\in S$ and $S=\{z,0\}$. The word $ba^Rba^Lb$ works and its length is at most $2m$ unless $R=L=m-1$. In that case $C=\{m-1\}$, and rank three forces $b(m-1)=x$. Since $0+R=m-1$, this would put $x$ in $S$, a contradiction. Rank one is excluded by $z,0\in B$.
+
+\subsection{The half-density case at rank four}
+Theorem~\ref{thm:main} covers $2k\le m$. At $2k=m$ the argument below
+improves the number of occurrences of $b$ from four to three.
+
+Write $P=\{0,x,y\}$, $Z=\{z,0\}$, $L=\min C$. We have $h\ge2$ because $x,y$ require different preimages. Hence $L\le k\le m-2$. From $Z$, $a^Lb$ avoids $z$. Suppose now that $k=h=m/2$. Call $d\in\{x,y\}$ an antiperiod when $C\cap(C-d)=\varnothing$. The equal halves imply translation by $d$ (also by $-d$) interchanges $C$ and $T$. If $d$ is not an antiperiod, there is $j$ with $j,j+d\in C$, and $a^jb$ avoids $z$ from $\{z,0,d\}$.
+
+If neither $x$ nor $y$ is an antiperiod, inspect $S=Ba^Rb$. If $z\notin S$ stop. If $S=Z$ the cost $R+L+3$ is at most $2m$. Otherwise $S=\{z,0,d\}$ for $d=x$ or $y$. If $R\le m-2$, the preceding direct rotation suffices since $R+j+3\le2m$. If $R=m-1$, each of the first $m-1$ rotations hits $T$ once, whereas the total is $3k$. The last rotation has $3k-(m-1)=k+1\ge3$ hits. All three cycle inputs must then hit $T$, yielding $Z$, contrary to the three-point case.
+
+Suppose $d$ is an antiperiod, and let $e$ be the other displacement. For every $c\in C$ we can isolate $c$ in $(P+i)\cap C$. Take $i=c$ if $c+e\in T$; the other inputs are $c+d,c+e\in T$. If $c+e\in C$, take $i=c-d$; now the other inputs are $c-d,c+e-d\in T$. Thus $Ba^ib=\{z,0,b(c)\}$. If some $c$ maps to $0$, this yields $Z$ and $i+L+3\le2m$.
+
+It remains that $b(C)\subseteq\{x,y\}$. If $e$ is also an antiperiod, every set containing $z,0$ and some $v\in\{x,y\}$ retains that property after every $a^ib$: the pair $i,i+v$ hits both $C$ and $T$, and $z$ supplies $0$. Starting from $B$ this precludes synchronization. Thus $e$ is not an antiperiod. Isolate a $c$ with $b(c)=e$, then choose $j$ with $j,j+e\in C$. The residues $i,j$ differ because $P+i$ has one point in $C$ and $P+j$ at least two. Their representatives sum to at most $2m-3$, so $ba^iba^jb$ has length at most $2m$.
+
+\subsection{Rank four with a dense predecessor set}
+Let $k>h$ and $D=k-h$. Write $P=\{0,x,y\}$. If $Ba^Rb$ misses $z$, we are done; if it equals $Z$, use $a^Lb$, at total cost $R+L+3\le2m$. Thus the remaining case is
+\[
+ S=Ba^Rb=\{z,0,d\},\qquad P=\{0,d,e\}.
+\]
+Let $J$ be the first rotation with $J,J+d\in T$. The bad residues lie in $C\cup(C-d)$, hence $J\le2h<m$. From $S$ the block $a^Jb$ yields $Z$, then $a^Lb$ avoids $z$. Its total cost starting from $Q$ is $R+J+L+4$.
+
+\paragraph{Counting the two rotations together.}
+For $i<R$, exactly two points of $P+i$ hit $C$, supplying $x,y$, and one hits $T$. At least one of $i,i+d$ hits $C$, so $R\le J$. In these $R$ rotations the pair accounts for at least $2R-h$ hits, since the third point $i+e$ hits $C$ at most $h$ times. For $R\le i<J$ the pair accounts for at least one hit per rotation. Across the full cycle the pair has exactly $2h$ hits with multiplicity. Therefore
+\[
+ 2h\ge(2R-h)+(J-R),\qquad R+J\le3h.
+\]
+
+If $L>h$, then $0,\ldots,h$ are in $T$. The $h+1$ points $i+d$ in these rotations cannot all be in $C$, so $J\le h$. Also $R\ge h$ would put both $x+[0,h-1]$ and $y+[0,h-1]$ in $C$. Both would equal $C$, which is impossible since a proper cyclic interval has a unique starting point. Thus $R\le h-1$. As $k>h\ge2$, we have $R+J+L+4\le2h+k+3\le2m$.
+
+If $L\le h$ and $D\ge2$, the cost is at most $4h+4\le4h+2D=2m$. If $D=1$ and $L\le h-2$, it is at most $3h+(h-2)+4=2m$. Only $m=2h+1$ with $L=h$ or $L=h-1$ remains.
+
+\paragraph{Boundary $L=h$.}
+As in the cyclic interval argument above, $R\le h-1$. Since $J\le2h$, the only excess is $R=h-1$, $J=2h$. Here $0,\ldots,h-1$ and $2h=J$ lie in $T$, hence $C=[h,2h-1]$. Both intervals of length $h-1$ starting at $x,y$ lie in $C$ because the first $h-1$ rotations retain full rank. Thus $\{x,y\}=\{h,h+1\}$. Change the first rotation: choose $c\in C$ with $b(c)=h+1$. Then $c+h,c+h+1\in T$, so $Ba^cb=\{z,0,h+1\}$. Rotating by $h-1$ puts both cycle points in $T$ at $h-1,2h$. A $b$ yields $Z$. Including the final rotation and letter, the total cost is at most
+\[
+ (2h-1)+(h-1)+h+4=2m.
+\]
+
+\paragraph{Boundary $L=h-1$.}
+We need $R+J\le3h-1$, immediate if $R\le h-1$. Suppose $R\ge h$. For $i=0,\ldots,h-2$ the base point $i$ lies in $T$ and the full image survives. Hence $x+[0,h-2]$ and $y+[0,h-2]$ lie in $C$. If $h\ge3$, they exclude $0$ and can be treated as ordinary intervals. They overlap because $2(h-1)>h$, and their union has size $h-1$ plus the distance between their starts. Its size is at most $h$, forcing adjacent starts and union equal to $C$. If $h=2$, the zeroth rotation shows $C=\{x,y\}$. At rotation one the base point $1=L$ is in $C$ and the full image requires $x+1$ or $y+1$ to be in $C$. Thus the two points are adjacent, again without wrapping across $0$. Since $\min C=h-1$, in both cases
+\[
+ C=[h-1,2h-2],\qquad \{x,y\}=\{h-1,h\}.
+\]
+At rotation $h$ the two nonbase points are $2h-1,2h$, both in $T$, so $R=h$. If $d=h-1$, the points $h-1$ and $2h-2=(h-1)+d$ are in $C$; thus $C$ and $C-d$ overlap and $J\le2h-1$. If $d=h$, rotation $2h$ is bad because $2h+d\equiv h-1\pmod m$ is in $C$. Since $J\le2h$, again $J\le2h-1$. The total cost is at most $h+(2h-1)+(h-1)+4=2m$. This proves Theorem~\ref{main}.
+
+\section{Positive excess at rank five}\label{sec:bands}
+Here $|P|=4$, $m\ge5$ and $h\ge3$, since the three nonzero outputs
+have distinct preimages in $C$. For any $X\subseteq P$, at most $|X|k$
+rotations fail to be good. Thus if $|X|k<m$ there is a good rotation
+with index at most $|X|k$. More generally, any nonempty collection
+of $s$ rotation indices has a representative at most $m-s$.
+
+\begin{theorem}\label{th:bands}
+At rank five, either of the following integer conditions suffices for
+$\ac(q)\le 2m$ for every $q\in Q$:
+\begin{align}
+ 2k<m,\qquad 5k&\ge2m+4;\label{eq:mid}\\
+ 7k&\ge4m+4.\label{eq:high}
+\end{align}
+At most four occurrences of $b$ suffice for $z$.
+\end{theorem}
+
+\subsection{The interval below one half}\label{sec:below}
+Assume \eqref{eq:mid}, and put $p_i=|(P+i)\cap T|$.
+If some $p_i=0$, $ba^i b$ avoids $z$. If some $p_i\ge3$, the
+image after $ba^ib$ contains $z$ and at most two cycle states $X$
+including $0$. A good $t$ exists since $2k<m$. The cost $i+t+3$
+is at most $2m$ unless both representatives are $m-1$. If $|X|=1$
+choose $t=L\le m-3$. If $|X|=2$, $t=i$ is impossible: $X\subset P$
+and $P+i$ contains at most one point of $C$, while $X+t\subseteq C$
+has size two. This settles all rotations with a triple hit.
+
+It remains that $p_i\in\{1,2\}$ for every $i$. Since $\sum_i p_i=4k$,
+there are exactly $4k-m$ double hits. The first such $i$ satisfies
+\[
+ i\le2m-4k .
+\]
+There are at least two such hits, since $5k\ge2m+4$ and $m\ge5$;
+hence $i\le m-2$. The image after $ba^ib$ has the form
+$\{z\}\cup X$ with $0\in X\subset P$ and $|X|\le3$.
+If $X$ has a good rotation $j$, we finish in $i+j+3\le2m$.
+Otherwise $|X|=3$, since $2k<m$. All translates of $X$ hit $T$
+at least once; they hit it at most twice because $X\subset P$.
+Summing the counts now gives exactly $3k-m>0$ double hits.
+Their first index $j$ satisfies $j\le2m-3k$. By \eqref{eq:step} the
+next image is $\{z\}\cup Y$ with $|Y|\le2$. Choose a good $t\le2k$.
+The complete word $ba^i ba^j ba^t b$ has length
+\[
+ i+j+t+4\le(2m-4k)+(2m-3k)+2k+4=4m-5k+4\le2m.
+\]
+This proves \eqref{eq:mid}, including all larger-than-expected rank drops.
+
+\subsection{The high-density interval}
+Now \eqref{eq:high} is $3m\ge7h+4$. In particular $m\ge2h+2$.
+Put $c_i=|(P+i)\cap C|$. If some $c_i=0$, the image after
+$ba^ib$ is $\{z,0\}$; a final $a^L b$ gives cost
+$i+L+3\le(m-1)+(m-3)+3\le2m$.
+Assume $c_i\ge1$ everywhere. Then $\sum_i(c_i-1)=4h-m$.
+Each rotation with $c_i\ge2$ consumes at least one unit of this sum.
+As $4h<2m$, there is a rotation with $c_i=1$, and its first index obeys
+\[
+ i\le4h-m .
+\]
+Now $ba^ib$ gives $\{z\}\cup X$ with $X=\{0\}$ or
+$X=\{0,v\}$, $v\in P\setminus\{0\}$. In the former case $a^L b$
+finishes with cost at most $2m$. In the latter take the first $j$ for
+which $j,j+v\in T$. At most $2h$ residues fail, so $j\le2h$.
+The block $a^j b$ leaves precisely $\{z,0\}$, followed by $a^L b$.
+
+If $L\le h$, the total length is at most
+\[
+ (4h-m)+2h+h+4=7h-m+4\le2m.
+\]
+If $L>h$, all $0,\ldots,h$ belong to $T$. The $h+1$ residues
+$v,v+1,\ldots,v+h$ cannot all lie in $C$. Hence $j\le h$ and
+the total length is at most
+\[
+ (4h-m)+h+(m-h)+4=4h+4\le2m.
+\]
+This proves \eqref{eq:high}. The last split matters because $L$
+itself can be as large as $m-h$.
+
+\subsection{An additional criterion at and above one half}
+\begin{proposition}\label{prop:diff}
+At rank five, suppose $2k\ge m$ and $P\setminus\{0\}\subset C-C$,
+where $C-C=\{c'-c:c,c'\in C\}$. Then $\ac(q)\le2m$ for every $q$.
+When $2k>m$, three occurrences of $b$ suffice for $z$.
+\end{proposition}
+\begin{proof}
+Every pair $\{0,v\}\subseteq P$ has a good rotation: write
+$v=c'-c$ and use $t=c$. First suppose $2k>m$. If $c_i=0$ for any
+$i$, finish as in the high-density proof. Otherwise its excess count
+gives a first $i$ with $c_i=1$ and $i\le4h-m\le m-2$.
+The resulting singleton or pair has a good $t\le m-1$.
+Then $i+t+3\le2m$.
+
+Suppose $2k=m$. If $p_i=0$, finish immediately. If $p_i\ge3$ for
+some $i$, use the singleton or pair just obtained and the same
+distinct-representative argument as in Section~\ref{sec:below}. Otherwise $p_i\le2$
+always and its average is $4k/m=2$, hence $p_i=2$ always.
+Take $i=0$; $bb$ leaves $\{z\}\cup X$ with $|X|\le3$.
+A singleton or pair finishes directly. For a triple, every rotation
+hits $T$ at most twice and the total is $3m/2$. At least $m/2$
+rotations have two hits, even if some counts are zero.
+One such $j\le m/2$ produces a singleton or pair of cycle points.
+Its good $t\le m-1$ yields cost $0+j+t+4\le3m/2+3\le2m$,
+since $m$ is even and $m\ge6$.
+\end{proof}
+
+\section{An arbitrary-rank bound for a small complement}
+\begin{theorem}\label{th:log}
+Keep the same model with $b$ of rank $r\ge4$. Let $p\ge2$ be an
+integer and let $s$ be the least positive integer with $p^s>r-2$.
+If
+\[
+ m\ge \max\{ph+1,\ (ps-1)h+s+2\},
+\]
+then every target has an avoiding word of length at most $2m$.
+In particular the choice $p=2$ gives a sufficient condition of order
+$h\log r$. This is a separate criterion from Theorem~\ref{th:bands}.
+\end{theorem}
+\begin{proof}
+Start with $Qb$. While the image contains $z$ write it as
+$\{z\}\cup X$, with $0\in X$ after each block, and put $e=|X|-1$.
+Initially $e=r-2$. Among the first $D=ph+1\le m$ rotations,
+$X+i$ hits $C$ with total multiplicity at most $|X|h$, since each
+$x\in X$ runs over distinct positions. Some rotation has fewer than
+$|X|/p=(e+1)/p$ hits and hence at most $\lfloor e/p\rfloor$.
+If the next $b$ leaves out $z$, stop. Otherwise $z$ has supplied
+$0$ and each other cycle output required a hit in $C$. The new value
+of $e$ is at most $\lfloor e/p\rfloor$. The block costs at most $D$.
+After at most $s$ blocks we have either finished or reached $\{z,0\}$.
+The final $a^L b$ costs at most $m-h+1$. The total is at most
+\[
+ 1+s(ph+1)+(m-h+1)=m+(ps-1)h+s+2\le2m .
+\]
+\end{proof}
+
+\section{Sharpness in the number of singular letters}
+\subsection{An infinite family of rank four}
+
+Take $h\ge2$ and $2h<m\le3h$. Place $h$ points $C$ on the cycle with gaps of size two or three, starting at $0\in C$ with a gap of three. Use $m-2h$ gaps of three and $3h-m$ gaps of two. Put $T=\Z_m\setminus C$ and define
+\[
+ b(z)=0,\quad b(0)=1,\quad b(c)=-1\ (c\in C\setminus\{0\}),\quad b(t)=z\ (t\in T).
+\]
+This is strongly connected and has rank four. Since $1,2,-1\in T$, its image sequence is
+\[
+ Q\xrightarrow{b}B\xrightarrow{b}\{z,0,1\}\xrightarrow{ab}\{z,0\}
+ \xrightarrow{b}\{0,1\}\xrightarrow{ab}\{z\}.
+\]
+It synchronizes, and $bbabb$ avoids $z$. Every cyclic interval of three consecutive points meets both $C$ and $T$, while $C$ contains no adjacent pair. After the second $b$, any word therefore has (at that instant) an image containing $z,0$ and a point $d\in\{1,-1\}$. Whatever the next rotation, the adjacent pair $0,d$ then hits $T$, so the third $b$ still leaves $z$ in the image. Trailing rotations fix $z$. The images after zero or one $b$ also contain $z$. Hence four occurrences are necessary; $b^4$ itself fails, so the shortest length is five.
+
+\subsection{A seven-state example of rank five}
+
+Let $m=6$, let $a$ increment the cycle and fix $z$, and define $b$ by
+\[
+\begin{array}{c|rrrrrrr}
+v&0&1&2&3&4&5&z\\ \hline
+vb&z&2&2&z&4&1&0
+\end{array}
+\]
+Then $T=\{0,3\}$, $P=\{0,1,2,4\}$, $r=5$, and $3k=m$.
+The cycle and the transitions $zb=0,\ 0b=z$ give strong connectivity.
+A reset word is $b\,(ab)\,(a^3b)\,(ab)\,b\,(a^3b)\,(ab)$.
+The successive images after these seven blocks are
+\[
+ B,\quad \{z,0,1,2\},\quad \{z,0,1,4\},\quad
+ \{0,1,2\},\quad \{z,2\},\quad \{0,1\},\quad \{2\}.
+\]
+Both $A=\{0,2,4\}$ and $A'=\{0,2,1\}$ represent all residues
+modulo $3$. Each translate of $A$ is one parity class. From the table
+its three cycle inputs map to $z,2$ and one of $1,4$.
+Therefore $\I_i(A)$ is a tile configuration for every $i$.
+After two occurrences of $b$, the image contains $\I_i(A)$ for the
+intervening rotation $i$. A third $b$ still leaves $z$ in the image
+because every translate of either tile hits $T$. A trailing rotation
+fixes $z$. With at most one $b$ the assertion is immediate.
+On the other hand $b\,(ab)\,b\,(a^2b)$ avoids $z$, with successive
+images $B,\{z,0,1,2\},\{z,0,2\},\{0,2,4\}$. Thus the four-occurrence
+bound is sharp. This example tests the number of occurrences, not
+sharpness of the length bound $2m$.
+
+
+\subsection{A limitation of the greedy rotation choice}
+
+The greedy choice in the proof of the upper band can actually overspend
+just outside its integer range. Take $m=8$, $C=\{3,4,5\}$, and
+$3b=2$, $4b=3$, $5b=5$, $zb=0$. Every other cycle input maps to $z$.
+For $P=\{0,2,3,5\}$ the first single hit in $C$ occurs at $i=4$,
+giving cycle part $\{0,3\}$. The first $j$ with $j,j+3\in T$ is
+$6$, and $L=3$. These choices cost $4+6+3+4=17>16$.
+The shorter word $b(ab)b(a^3b)$ has successive images
+$B$, $\{z,0,2,3\}$, $\{z,0,2\}$, $\{0,2,5\}$.
+The automaton synchronizes: $babbbaaabb$ sends $Q$ to a singleton.
+
+\section{Finite verification}
+We encoded the four output states at rank four by four bits. After the
+first $b$ the state of the search is the mask of $B$. For each mask $S$
+and each $0\le i<m$, its successor is $Sa^i b$. Reachability of a singleton
+in this graph tests synchronization: a rotation preceding the first $b$
+preserves $Q$, and a trailing rotation preserves rank. Independently, a
+dynamic program indexed by mask and number of blocks minimizes word
+length, assigning cost $1$ to the first $b$ and $i+1$ to an edge.
+We tested avoidance of $z$ after up to three additional blocks.
+Table~\ref{tab:enum} gives the complete enumeration with $zb=0$,
+$P=\{0,x,y\}$, $0<x<y<m$, and $z,x,y$ all attained on the cycle.
+\begin{table}[ht]\centering\small
+\caption{Normalized rank-four maps. Every synchronizing map in the second row admits a checked witness of length at most $2m$ with at most four occurrences of $b$.}\label{tab:enum}
+
+\begin{tabular}{r|rrrrrr}
+$m$&4&5&6&7&8&9\\ \hline
+Maps&180&2340&21000&153090&979020&5729640\\
+Synchronizing, witness checked&176&2340&20910&153090&978796&5729370
+\end{tabular}
+
+\end{table}
+At rank five and $m=6,k=2$, we enumerated all $9{,}000$ normalized maps.
+Breadth-first search on the full letter graph tracked a subset of $Q$ and
+the number of occurrences of $b$, capped at five. This distinguishes the
+four-occurrence restriction from the unrestricted synchronization test.
+Of the $8{,}952$ synchronizing maps, the largest minimum length for
+avoiding $z$ with at most four occurrences was $10$.
+
+At $m=9,k=6$, three cycle states lie in $C$, so they must map bijectively
+onto the three nonzero outputs. There are
+$\binom{8}{3}\binom{9}{3}3!=28{,}224$ normalized maps. We constructed
+the word from Section~\ref{sec:bands} for each and checked its length
+and the full image. The same checks passed on $4{,}000$ additional
+fixed-seed examples, $500$ at each of $(m,k)=(13,6),(25,11),(60,29),
+(25,15),(60,35),(80,61),(24,12),(27,14)$, applying the difference-set
+hypothesis where required.
+
+\section{Remaining cases}
+At rank five, the density bound settles $3k\le m$. For $3k>m$,
+Theorem~\ref{th:bands} covers two intervals and
+Proposition~\ref{prop:diff} gives a structural restriction on possible
+exceptions. For example, at $m=60$ the unconditional criteria give
+$k\le20$, $25\le k\le29$ and $35\le k\le57$. What remains is
+$21\le k\le24$, and $30\le k\le34$ when $C$ and $C-v$ are disjoint
+for some nonzero output $v$. At exact balance a cover by translates
+is forced to have multiplicity one everywhere. At positive excess,
+the multiplicities can vary; controlling where the large multiplicities
+occur is the obstacle to extending the same length budget. The
+rank-five problem on the remaining parameters and the general KKS
+conjecture are left open.
+
+\appendix
+\section{Periodicity and the incidence graph for a three-point tile}
+For rank five at $3k=m$, a tile $A=\{0,p,q\}$ satisfies
+$f(j)+f(j+p)+f(j+q)=1$ for $f=\one_T$. Its Fourier transform on $G$
+shows that every nontrivial character $\chi$ on the support of
+$\widehat f$ satisfies $1+\chi(p)+\chi(q)=0$ (or its complex conjugate).
+Three unit complex numbers summing to zero form an equilateral triangle.
+Hence $\chi(3p)=\chi(p+q)=1$. Fourier inversion shows that
+$H=\langle3p,p+q\rangle$ consists of periods of $T$. In $G/H$, the
+images of $p,q$ are opposites and the image of $p$ has order three:
+order one would put the three terms of the tile equation in the same
+coset, forcing their sum to be a multiple of three. For $H=\{0\}$,
+$A=\{0,k,2k\}$ and $T$ takes precisely one point in each coset of $A$.
+
+There is a related restriction on the output fibers. Form the multigraph
+on $C$ having one edge $(A+j)\cap C$ for each $j\in G$. This set
+has two elements and every vertex belongs to three edges, counted with
+multiplicity. For $H=\{0\}$ each coset contributes two vertices joined
+by three parallel edges. In general, assume each $\I_j(A)$ has cardinality
+four. Its two cycle inputs outside $T$
+must map to distinct nonzero outputs because $0$ is already supplied
+by $z$. Color each vertex by its output in $\{x,y,u\}$. If $f_x,f_y,f_u$
+are the color-class sizes, the number of $xy$ edges is
+$3(f_x+f_y-f_u)/2$, and cyclic permutations give the other counts.
+This follows by summing degrees in each class.
+Since $f_x+f_y+f_u=|C|=2k$, the edge counts are multiples of three,
+and their nonnegativity yields the three triangle inequalities.
+
+\begin{thebibliography}{9}
+\bibitem{kks} A. Kisielewicz, J. Kowalski and M. Szykuła.
+Experiments with synchronizing automata. In \emph{CIAA 2016},
+LNCS 9705, 176--188. doi:10.1007/978-3-319-40946-7\_15.
+\bibitem{szy} M. Szykuła. Improving the upper bound on the length of the shortest
+reset word. In \emph{STACS 2018}, LIPIcs 96, 56:1--56:13.
+doi:10.4230/LIPIcs.STACS.2018.56.
+\bibitem{fsv} R. Ferens, M. Szykuła and V. Vorel. Lower bounds on
+avoiding thresholds. In \emph{MFCS 2021}, LIPIcs 202, article 46.
+doi:10.4230/LIPIcs.MFCS.2021.46.
+\end{thebibliography}
+\end{document}
